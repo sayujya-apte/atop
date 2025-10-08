@@ -1,0 +1,13 @@
+BasedOnStyle: Microsoft
+IndentWidth: 4
+
+Language: Cpp 
+
+AlignConsecutiveMacros: true
+AlignConsecutiveAssignments: true
+AlignConsecutiveDeclarations: true
+
+AlignTrailingComments: Always
+
+DerivePointerAlignment: false
+PointerAlignment: Left
