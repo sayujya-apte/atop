@@ -1,7 +1,10 @@
+#include <complex.h>
 #include <ncurses.h>
 #include <stdio.h>
 #include <stdlib.h>
+
 #include "get_proc_info.h"
+#include "get_sys_info.h"
 #include "print_menu.h"
 
 int main(int argc, char* argv[])
@@ -16,8 +19,10 @@ int main(int argc, char* argv[])
     int starty    = 0;
     int highlight = 0;
 
+    int no_cpus = get_no_cpus();
+
     char** pids      = NULL;
-    int  pid_count = 0;
+    int    pid_count = 0;
 
     pids = get_all_procs(&pids, &pid_count);
     if (pids == NULL)
@@ -26,8 +31,12 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    WINDOW* menu_win = newwin(LINES - 2, COLS - 2, startx, starty);
+    WINDOW* menu_win = newwin(LINES - no_cpus - 8, COLS, no_cpus + 6, starty);
     box(menu_win, 0, 0);
+    refresh();
+
+    WINDOW* sys_win = newwin(no_cpus + 6, COLS, startx, starty);
+    box(sys_win, 0, 0);
     refresh();
 
     print_menu(menu_win, highlight, pids, pid_count);
@@ -35,9 +44,10 @@ int main(int argc, char* argv[])
 
     keypad(menu_win, TRUE);
 
+    print_status_menu(sys_win);
+
     while (1)
     {
-        //pid_count = 0;
         pids = get_all_procs(&pids, &pid_count);
         refresh();
         int input = wgetch(menu_win);
@@ -62,8 +72,10 @@ int main(int argc, char* argv[])
         default:
             break;
         }
-        
+
         print_menu(menu_win, highlight, pids, pid_count);
+
+        print_status_menu(sys_win);
 
         if (input == 'q')
             break;

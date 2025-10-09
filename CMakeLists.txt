@@ -7,6 +7,7 @@ set(
     SOURCE_FILES
 
     src/main.c
+    src/get_sys_info.c
     src/get_proc_info.c
     src/print_menu.c 
 )

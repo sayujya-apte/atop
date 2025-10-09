@@ -7,23 +7,23 @@ char** get_all_procs(char*** pids, int* pid_count)
     struct dirent* entry;
 
     int capacity = 10;
-    
+
     dir = opendir("/proc");
     if (!dir)
     {
         perror("opendir status");
         return NULL;
     }
-    
-    if (*pids == NULL)
-    {
-    *pids = (char**)malloc(capacity * sizeof(char*));
 
     if (*pids == NULL)
     {
-        perror("malloc status");
-        return NULL;
-    }
+        *pids = (char**)malloc(capacity * sizeof(char*));
+
+        if (*pids == NULL)
+        {
+            perror("malloc status");
+            return NULL;
+        }
     }
 
     for (int i = 0; i < *pid_count; i++)
