@@ -10,7 +10,7 @@
 #include <string.h>
 #include <unistd.h>
 
-int* get_all_procs(int* pid_count);
+char** get_all_procs(char*** pids, int* pid_count);
 
 char* get_proc_name(const char* pid);
 

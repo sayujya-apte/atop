@@ -3,8 +3,7 @@
 
 #include <ncurses.h>
 
-void print_menu(WINDOW* menu_win, int curr_choice, const char* choices[], int n_choices);
-
-void print_test(int* choices[], int n_choices);
+void print_item(WINDOW* menu_win, char* pid, int y);
+void print_menu(WINDOW* menu_win, int curr_choice, char* choices[], int n_choices);
 
 #endif

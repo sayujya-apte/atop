@@ -1,58 +1,62 @@
 #include "get_proc_info.h"
+#include <string.h>
 
-int* get_all_procs(int* pid_count)
+char** get_all_procs(char*** pids, int* pid_count)
 {
     DIR*           dir;
     struct dirent* entry;
-    int*           pids = NULL;
 
     int capacity = 10;
-    *pid_count   = 0;
-
-    printf("%d\n", *pid_count);
-
+    
     dir = opendir("/proc");
     if (!dir)
     {
         perror("opendir status");
         return NULL;
     }
+    
+    if (*pids == NULL)
+    {
+    *pids = (char**)malloc(capacity * sizeof(char*));
 
-    pids = (int*)malloc(capacity * sizeof(int));
-
-    if (pids == NULL)
+    if (*pids == NULL)
     {
         perror("malloc status");
         return NULL;
     }
+    }
+
+    for (int i = 0; i < *pid_count; i++)
+    {
+        free((*pids)[i]);
+    }
+    *pid_count = 0;
 
     while ((entry = readdir(dir)) != NULL)
     {
         if (isdigit(entry->d_name[0]))
         {
-            int pid = atoi(entry->d_name);
+            char* pid = strdup(entry->d_name);
 
             if (*pid_count >= capacity)
             {
                 capacity *= 2;
-                pids = (int*)realloc(pids, capacity * sizeof(int));
-                if (pids == NULL)
+                *pids = (char**)realloc(*pids, capacity * sizeof(char*));
+                if (*pids == NULL)
                 {
                     perror("realloc status");
                     return NULL;
                 }
             }
 
-            pids[*pid_count] = pid;
+            (*pids)[*pid_count] = pid;
             (*pid_count)++;
-
-            printf("%d\n", *pid_count);
         }
     }
 
     closedir(dir);
 
-    return pids;
+    return *pids;
 }
 
 char* get_proc_name(const char* pid)

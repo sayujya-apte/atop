@@ -1,7 +1,6 @@
 #include <ncurses.h>
 #include <stdio.h>
 #include <stdlib.h>
-
 #include "get_proc_info.h"
 #include "print_menu.h"
 
@@ -17,35 +16,29 @@ int main(int argc, char* argv[])
     int starty    = 0;
     int highlight = 0;
 
-    int* pids      = NULL;
+    char** pids      = NULL;
     int  pid_count = 0;
 
-    pids = get_all_procs(&pid_count);
+    pids = get_all_procs(&pids, &pid_count);
     if (pids == NULL)
     {
         perror("get_all_procs status");
         return 1;
     }
 
-    char** pid_string = malloc(pid_count * sizeof(char*));
-
-    for (int i = 0; i < pid_count; i++)
-    {
-        pid_string[i] = malloc(16);
-        snprintf(pid_string[i], 16, "%d", pids[i]);
-    }
-
-    WINDOW* menu_win = newwin(LINES - 2, (COLS / 2) - 2, startx, starty);
+    WINDOW* menu_win = newwin(LINES - 2, COLS - 2, startx, starty);
     box(menu_win, 0, 0);
     refresh();
 
-    print_menu(menu_win, highlight, pid_string, pid_count);
+    print_menu(menu_win, highlight, pids, pid_count);
     int choice = 0;
 
     keypad(menu_win, TRUE);
 
     while (1)
     {
+        //pid_count = 0;
+        pids = get_all_procs(&pids, &pid_count);
         refresh();
         int input = wgetch(menu_win);
 
@@ -69,22 +62,14 @@ int main(int argc, char* argv[])
         default:
             break;
         }
-
-        print_menu(menu_win, highlight, pid_string, pid_count);
+        
+        print_menu(menu_win, highlight, pids, pid_count);
 
         if (input == 'q')
             break;
     }
 
     endwin();
-
-    /*
-    printf("Number of processes running : %d\n", pid_count);
-    for (int i = 0; i < pid_count; i++)
-    {
-        printf("i : %d\tPID: %d\n", i, pids[i]);
-    }
-    */
 
     free(pids);
 
